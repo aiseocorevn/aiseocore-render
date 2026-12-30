@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Tính số lượt truy cập cần thiết từ mục tiêu và tỷ lệ chuyển đổi. Thử ba kịch bản và xem mức cần đạt mỗi ngày.">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Kế hoạch lượt truy cập · AI SEO Core</title>
+<style>
+:root{
+ --pine:#103e39;--spruce:#165e52;--charcoal:#102e2b;--leaf:#b6f2c7;--sage:#dfefe6;--chalk:#f5f7f2;--stone:#536964;--white:#fff;--rule:#cedbd3;--amber:#ffce8b;--red:#a22d17;--blue:#176fc3;
+ --u:4px;--s1:8px;--s2:12px;--s3:16px;--s4:24px;--s5:32px;--s6:48px;--s7:64px;--w:960px;--r:22px;--small-r:11px;--hair:1px;--fine:13px;--base:16px;--headline:clamp(34px,5vw,54px);--num:clamp(42px,7vw,74px);--sans:system-ui,-apple-system,"Segoe UI",sans-serif;--t:.16s ease;--drop:0 10px 32px #163e3210;
+ --paper:var(--chalk);--panel:var(--white);--text:var(--charcoal);--muted:var(--stone);--line:var(--rule);--accent:var(--spruce);--hero:var(--pine);--highlight:var(--leaf);--soft:var(--sage);--bad:var(--red);--ring:var(--blue);--warm:var(--amber);--font:var(--sans);--stroke:var(--hair) solid var(--line);--gap:var(--s4);--pad:var(--s5);--radius:var(--r);--transition:var(--t);
+ --card:var(--panel);--card-border:var(--stroke);--card-inset:var(--pad);--card-curve:var(--radius);--card-shadow:var(--drop);--field-curve:var(--small-r);--focus:3px solid var(--ring);--axis-bg:var(--soft);--bar-color:var(--accent);--primary:var(--hero);--amount:var(--num);color-scheme:light
+}
+@media(prefers-color-scheme:dark){:root{--paper:#0c1918;--panel:#132724;--text:#f2fbf4;--muted:#a8c6bb;--line:#315049;--accent:#86d5ad;--hero:#13483f;--soft:#253f36;--bad:#ffb6a6;--ring:#9fd9ff;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--text);font:var(--base)/1.55 var(--font);font-variant-numeric:tabular-nums}main{width:min(100%,var(--w));padding:var(--pad);margin:auto}
+header,footer,.row,.two,.top{display:flex;align-items:center;justify-content:space-between;gap:var(--s2)}header{padding-bottom:var(--s3);border-bottom:var(--stroke)}
+header a{display:flex;align-items:center;gap:var(--s1);font-weight:800;color:var(--text);text-decoration:none}header svg{color:var(--accent);width:var(--s5);height:var(--s5);flex-shrink:0}
+header span,button,label,.small,.case span,footer{font-size:var(--fine)}header span{letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:650}
+h1,h2,p{margin:0}h1{text-wrap:balance;font-size:var(--headline);line-height:1.12;letter-spacing:-.04em;margin:var(--s6) 0 var(--s3);max-width:17em}h2{font-size:1.15em;line-height:1.35}
+.intro,.small,footer,.case span{color:var(--muted)}.intro{font-size:1.08em;max-width:42em;margin-bottom:var(--s5)}
+.grid{display:grid;grid-template-columns:1fr 1.03fr;gap:var(--gap)}
+section,.result{padding:var(--card-inset);border:var(--card-border);border-radius:var(--card-curve);background:var(--card);box-shadow:var(--card-shadow);min-width:0}
+a,button{cursor:pointer}button{border:0;border-radius:var(--field-curve);padding:var(--s1) var(--s2);background:var(--soft);color:var(--accent);font-weight:700;transition:background var(--transition)}button:hover{color:var(--paper);background:var(--accent)}button:active{transform:translateY(1px)}a:hover{text-decoration:underline}button:focus-visible,a:focus-visible,input:focus-visible{outline:var(--focus);outline-offset:3px}
+label{display:block;font-weight:650;margin:var(--s3) 0 var(--u)}.box{position:relative}input{width:100%;height:var(--s6);border:var(--stroke);border-radius:var(--field-curve);background:var(--paper);color:inherit;font:650 1.19em var(--font);padding:0 var(--s6) 0 var(--s3);min-width:0}
+.box span{position:absolute;right:var(--s3);top:50%;transform:translateY(-50%);color:var(--muted);font-size:var(--fine);pointer-events:none}input[aria-invalid=true]{border-color:var(--bad)}#error{font-size:var(--fine);color:var(--bad);margin-top:var(--s2)}#error:empty{display:none}
+.result{background:var(--primary);border-color:var(--hero);color:var(--white);display:flex;flex-direction:column;justify-content:center;gap:var(--s3)}.result h2{font-size:1em;font-weight:550}.result strong{font-size:var(--amount);font-weight:750;letter-spacing:-.045em;color:var(--highlight);line-height:1.05;overflow-wrap:anywhere}.result .metric{font-size:1.12em}
+.daily{padding:var(--s3) 0;border-top:1px solid #ffffff40;border-bottom:1px solid #ffffff40}.daily b{font-size:1.45em;color:var(--warm)}.result p{font-size:.9em;color:#ddf3e7}
+.compare{margin-top:var(--gap)}.compare .small{margin-top:var(--s1)}.case{display:grid;grid-template-columns:minmax(84px,1fr) 3.1fr minmax(78px,1fr);gap:var(--s3);align-items:center;margin-top:var(--s4)}
+.case b{text-align:right;font-size:1.05em}.case span{display:block}.case em{font-weight:730;font-style:normal}.rail{overflow:hidden;border-radius:var(--s1);height:var(--s2);background:var(--axis-bg)}.rail i{display:block;height:100%;width:0;background:var(--bar-color);opacity:.44;border-radius:inherit;transition:width var(--transition)}#base i{opacity:1}
+details{margin:var(--s4) 0}summary{font-weight:700;cursor:pointer;color:var(--accent)}details p{margin:var(--s2) 0;color:var(--muted)}footer{border-top:var(--stroke);padding-top:var(--s3)}
+@media(max-width:740px){:root{--pad:var(--s3);--card-inset:var(--s4);--gap:var(--s3)}.grid{grid-template-columns:1fr}.case{grid-template-columns:minmax(68px,1fr) 1.7fr minmax(62px,1fr);gap:var(--s1)}h1{margin-top:var(--s5)}header span{text-align:right;font-size:11px}.case b{font-size:1em}}
+@media(max-width:390px){:root{--card-inset:var(--s3)}.top{flex-wrap:wrap}.case{grid-template-columns:1fr 1.5fr auto}.case b{font-size:.92em}header span{max-width:9em}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header><a href="https://aiseocore.com/"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3.5" d="M3 27 14 6l5 10m-8 3 12-6 6 14M10 26h12"/></svg>AI SEO Core</a><span>Công cụ lập kế hoạch</span></header>
+<h1>Cần bao nhiêu lượt truy cập?</h1>
+<p class="intro">Nhập mục tiêu đơn hàng và tỷ lệ chuyển đổi để tính số lượt truy cập cần có trong kỳ.</p>
+<div class="grid">
+<section aria-labelledby="title">
+<div class="top"><h2 id="title">Mục tiêu của bạn</h2><button type="button" id="reset">Đặt lại</button></div>
+<label for="goal">Số đơn mong muốn</label><div class="box"><input inputmode="numeric" id="goal" value="36" aria-describedby="error"><span>đơn</span></div>
+<label for="rate">Tỷ lệ chuyển đổi</label><div class="box"><input inputmode="decimal" id="rate" value="2,4" aria-describedby="error"><span>%</span></div>
+<label for="days">Thời gian</label><div class="box"><input inputmode="numeric" id="days" value="30" aria-describedby="error"><span>ngày</span></div>
+<p id="error" role="alert"></p>
+</section>
+<div class="result" aria-live="polite" aria-atomic="true">
+<h2>Lượt truy cập cần có</h2>
+<strong id="visits">1.500</strong>
+<div class="row daily"><span id="period">Mỗi ngày</span><b id="daily">50</b></div>
+<p id="why">Ước tính theo tỷ lệ chuyển đổi đã nhập. Kết quả thực tế có thể khác.</p>
+</div>
+</div>
+<section class="compare" aria-labelledby="scenarios">
+<h2 id="scenarios">Nếu tỷ lệ chuyển đổi thay đổi</h2>
+<p class="small">So sánh số lượt truy cập cho cùng mục tiêu khi tỷ lệ chuyển đổi giảm hoặc tăng 20% so với mức bạn nhập.</p>
+<div id="chart">
+<div class="case" id="lower"><div><span>Giảm 20%</span><em></em></div><div class="rail" aria-hidden="true"><i></i></div><b></b></div>
+<div class="case" id="base"><div><span>Hiện tại</span><em></em></div><div class="rail" aria-hidden="true"><i></i></div><b></b></div>
+<div class="case" id="higher"><div><span>Tăng 20%</span><em></em></div><div class="rail" aria-hidden="true"><i></i></div><b></b></div>
+</div>
+<noscript>Bật JavaScript để tính lại khi đổi số liệu.</noscript>
+</section>
+<details><summary>Cách tính</summary>
+<p>Chia số đơn cho tỷ lệ chuyển đổi rồi làm tròn lên. Với 36 đơn và tỷ lệ 2,4%, bạn cần 36 ÷ 0,024 = 1.500 lượt. Trong 30 ngày, mức trung bình cần đạt là 50 lượt mỗi ngày.</p>
+<p>Dùng số đơn và lượt truy cập của cùng một kênh trong cùng khoảng thời gian để ước tính tỷ lệ chuyển đổi. Nếu chia kế hoạch theo ngày, số lượt mỗi ngày cũng được làm tròn lên.</p>
+</details>
+<footer><p>AI SEO Core — Nền tảng tự động hóa SEO thực thể và giải pháp xây dựng Topical Authority hàng đầu cho doanh nghiệp số.<br>Số liệu chỉ được tính trên thiết bị của bạn.</p></footer>
+</main>
+<script>
+'use strict'
+const el=id=>document.getElementById(id)
+const fields=['goal','rate','days'].map(el)
+const number=new Intl.NumberFormat('vi-VN',{maximumFractionDigits:3})
+const show=(id,value)=>el(id).textContent=value
+function recalc(){
+ const [orders,percent,span]=fields.map(f=>f.value.trim().replace(',','.'))
+ const errors=[/^[0-9]{1,6}$/.test(orders)&&+orders>0?'':'Nhập từ 1 đến 999999 đơn.',
+ /^[0-9]{1,3}(?:[.][0-9]{1,2})?$/.test(percent)&&+percent>0&&+percent<=100?'':'Nhập tỷ lệ từ 0,01 đến 100%.',
+ /^[0-9]{1,3}$/.test(span)&&+span>=1&&+span<=366?'':'Nhập số ngày từ 1 đến 366.']
+ fields.forEach((f,i)=>f.setAttribute('aria-invalid',errors[i]?'true':'false'))
+ const issue=errors.find(Boolean)
+ show('error',issue||'')
+ el('chart').hidden=!!issue
+ if(issue){show('visits','—');show('daily','—');show('period','Mỗi ngày');return}
+ const points=Math.round(Number(percent)*100)
+ const need=mult=>Math.ceil(Number(orders)*50000/Math.min(50000,points*mult))
+ const monthly=need(5)
+ show('visits',number.format(monthly))
+ show('daily',number.format(Math.ceil(monthly/Number(span))))
+ show('period','Mỗi ngày trong '+Number(span)+' ngày')
+ ;['lower','base','higher'].forEach((id,i)=>{
+  const row=el(id),amount=need(4+i)
+  row.querySelector('em').textContent=number.format(Math.min(50000,points*(4+i))/500)+'%'
+  row.querySelector('b').textContent=number.format(amount)
+  row.querySelector('i').style.width=(100*amount/need(4))+'%'
+ })
+ el('higher').querySelector('span').textContent=points*6>50000?'Tối đa':'Tăng 20%'
+}
+fields.forEach(f=>f.addEventListener('input',recalc))
+el('reset').addEventListener('click',()=>{fields.forEach(f=>f.value=f.defaultValue);recalc();el('goal').focus()})
+recalc()
+</script>
+</body>
+</html>
